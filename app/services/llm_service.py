@@ -25,4 +25,5 @@ class LLMService:
             temperature=0.3,
         )
 
-        return response.choices[0].message.content
+        content = response.choices[0].message.content
+return content or "I could not generate a response. Please contact human support."
