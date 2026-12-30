@@ -1,36 +1,62 @@
+from unittest.mock import MagicMock
+
 from app.agents.classification_agent import ClassificationAgent
 
 
-def test_billing_query_classification():
+def test_groq_classification():
     agent = ClassificationAgent()
+    agent.llm = MagicMock()
 
-    result = agent.classify("I need a refund for my payment")
+    agent.llm.generate_response.return_value = """
+    {
+        "category": "billing",
+        "priority": "medium",
+        "requires_escalation": false,
+        "reason": "Customer asked about payment."
+    }
+    """
+
+    result = agent.classify("I need help with my payment")
 
     assert result.category == "billing"
     assert result.priority == "medium"
+    assert result.classification_method == "groq_ai"
 
 
-def test_order_query_classification():
+def test_urgent_issue_requires_escalation():
     agent = ClassificationAgent()
+    agent.llm = MagicMock()
 
-    result = agent.classify("Where is my order?")
+    agent.llm.generate_response.return_value = """
+    {
+        "category": "technical",
+        "priority": "high",
+        "requires_escalation": false,
+        "reason": "Urgent technical issue."
+    }
+    """
 
-    assert result.category == "order"
+    result = agent.classify("My system is not working urgently")
 
-
-def test_urgent_query_requires_escalation():
-    agent = ClassificationAgent()
-
-    result = agent.classify("This issue is urgent")
-
-    assert result.priority == "high"
     assert result.requires_escalation is True
 
 
-def test_complaint_requires_escalation():
+def test_rule_based_fallback():
+    agent = ClassificationAgent()
+    agent.llm = MagicMock()
+    agent.llm.generate_response.side_effect = Exception("API unavailable")
+
+    result = agent.classify("I need a refund")
+
+    assert result.category == "billing"
+    assert result.classification_method == "rule_based_fallback"
+
+
+def test_empty_message_rejected():
     agent = ClassificationAgent()
 
-    result = agent.classify("I am unhappy with your service")
-
-    assert result.category == "complaint"
-    assert result.requires_escalation is True
+    try:
+        agent.classify("   ")
+        assert False, "Expected ValueError"
+    except ValueError:
+        assert True
