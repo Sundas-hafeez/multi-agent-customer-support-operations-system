@@ -31,9 +31,10 @@ class SupervisorAgent:
             status = "resolved"
 
         return {
-            "category": classification.category,
-            "priority": classification.priority,
-            "status": status,
-            "response": response,
-            "reason": classification.reason
+    "category": classification.category,
+    "priority": classification.priority,
+    "status": status,
+    "response": response,
+    "reason": classification.reason,
+    "classification_method": classification.classification_method
         }
