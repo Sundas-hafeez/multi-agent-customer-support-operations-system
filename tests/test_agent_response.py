@@ -8,10 +8,12 @@ def test_agent_response_creation():
         status="escalated",
         response="Your issue has been forwarded to human support.",
         reason="Billing issue requires review.",
-        ticket_id="TKT12345"
+        ticket_id="TKT12345",
+        classification_method="groq_ai"
     )
 
     assert result.category == "billing"
     assert result.priority == "high"
     assert result.status == "escalated"
     assert result.ticket_id == "TKT12345"
+    assert result.classification_method == "groq_ai"
