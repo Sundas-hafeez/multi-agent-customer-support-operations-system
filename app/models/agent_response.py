@@ -17,3 +17,7 @@ class AgentResponse(BaseModel):
     response: str
     reason: str
     ticket_id: str = ""
+    classification_method: Literal[
+        "groq_ai",
+        "rule_based_fallback"
+    ] = "rule_based_fallback"
