@@ -14,6 +14,7 @@ st.set_page_config(
 st.title("AI Customer Support Operations System")
 st.caption("Multi-Agent Customer Support Automation")
 
+
 @st.cache_resource
 def load_services():
     return SupervisorAgent(), KnowledgeService()
@@ -31,6 +32,7 @@ customer_message = st.text_area(
 if st.button("Submit Query"):
     if not customer_message.strip():
         st.warning("Please enter your issue first.")
+
     else:
         with st.spinner("Processing your request..."):
             try:
@@ -46,7 +48,8 @@ if st.button("Submit Query"):
                     category=result["category"],
                     priority=result["priority"],
                     status=result["status"],
-                    response=result["response"]
+                    response=result["response"],
+                    classification_method=result["classification_method"]
                 )
 
                 st.success("Your support request has been processed.")
@@ -55,6 +58,10 @@ if st.button("Submit Query"):
                 st.write(f"**Category:** {ticket.category}")
                 st.write(f"**Priority:** {ticket.priority}")
                 st.write(f"**Status:** {ticket.status}")
+                st.write(
+                    f"**Classification Method:** "
+                    f"{ticket.classification_method}"
+                )
 
                 st.subheader("Agent Response")
                 st.write(ticket.response)
