@@ -8,7 +8,9 @@ class SupportTicket(BaseModel):
     """Structured customer support ticket."""
 
     ticket_id: str = Field(default_factory=lambda: str(uuid4())[:8])
+
     customer_message: str
+
     category: Literal[
         "order",
         "billing",
@@ -16,7 +18,16 @@ class SupportTicket(BaseModel):
         "general",
         "complaint"
     ]
+
     priority: Literal["low", "medium", "high"]
+
     status: Literal["open", "resolved", "escalated"] = "open"
+
     response: str = ""
+
+    classification_method: Literal[
+        "groq_ai",
+        "rule_based_fallback"
+    ] = "rule_based_fallback"
+
     created_at: datetime = Field(default_factory=datetime.now)
