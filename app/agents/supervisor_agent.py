@@ -31,7 +31,13 @@ class SupervisorAgent:
             mood.priority,
             key=PRIORITY_RANK.get,
         )
-        sources = []
+        sections = self.knowledge.retrieve(
+            f"{customer_message} {classification.category}",
+            knowledge_context
+        )
+        sources = [title for title, _ in sections]
+        context = "\n\n".join(text for _, text in sections)
+        draft = ""
 
         if self.escalation.should_escalate(
             priority,
@@ -42,18 +48,14 @@ class SupervisorAgent:
                 classification.reason
             )
             status = "escalated"
-        else:
-            sections = self.knowledge.retrieve(
-                f"{customer_message} {classification.category}",
-                knowledge_context
-            )
-            sources = [title for title, _ in sections]
-
+            # A draft for the employee; the customer does not see it yet.
             try:
-                response = self.resolver.resolve(
-                    customer_message,
-                    "\n\n".join(text for _, text in sections)
-                )
+                draft = self.resolver.resolve(customer_message, context)
+            except ResolutionUnavailable:
+                draft = ""
+        else:
+            try:
+                response = self.resolver.resolve(customer_message, context)
                 status = "resolved"
             except ResolutionUnavailable:
                 response = UNAVAILABLE_MESSAGE
@@ -64,6 +66,7 @@ class SupervisorAgent:
             "priority": priority,
             "sentiment": mood.sentiment,
             "sources": sources,
+            "draft": draft,
             "status": status,
             "response": response,
             "reason": classification.reason,

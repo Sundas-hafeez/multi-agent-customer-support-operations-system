@@ -3,6 +3,7 @@ import streamlit as st
 from app.agents.supervisor_agent import SupervisorAgent
 from app.services.knowledge_service import KnowledgeService
 from app.models.ticket import SupportTicket
+from app.services.ticket_store import TicketStore
 
 st.set_page_config(page_title="AI Customer Support", page_icon="🎧")
 
@@ -59,6 +60,7 @@ if st.button("Submit Query", type="primary"):
                     response=result["response"],
                     classification_method=result["classification_method"],
                 )
+                TicketStore().save(ticket, result["draft"])
 
             with st.container(border=True):
                 st.subheader(f"🎫 Ticket {ticket.ticket_id}")
@@ -80,3 +82,15 @@ if st.button("Submit Query", type="primary"):
                     st.caption("Sources: " + ", ".join(result["sources"]))
         except Exception:
             st.error("Something went wrong. Please try again later.")
+
+with st.expander("🔎 Check ticket status"):
+    ticket_id = st.text_input("Ticket ID").strip()
+    if ticket_id:
+        saved = TicketStore().get(ticket_id)
+        if saved is None:
+            st.warning("Ticket not found.")
+        elif saved["review"] == "approved":
+            st.success("Reply from our support team:")
+            st.text(saved["final_reply"])
+        else:
+            st.info(f"Status: {saved['status'].title()}")
