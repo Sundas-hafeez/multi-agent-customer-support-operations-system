@@ -3,6 +3,10 @@ from app.core.config import get_groq_api_key
 import os
 
 
+class LLMError(Exception):
+    """Raised when the model returns no usable reply."""
+
+
 class LLMService:
     """Shared Groq LLM service for all agents."""
 
@@ -27,4 +31,6 @@ class LLMService:
         )
 
         content = response.choices[0].message.content
-        return content or "I could not generate a response. Please contact human support."
+        if not content or not content.strip():
+            raise LLMError("The model returned an empty reply.")
+        return content

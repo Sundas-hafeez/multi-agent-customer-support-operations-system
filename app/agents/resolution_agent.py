@@ -1,4 +1,17 @@
+import logging
+
 from app.services.llm_service import LLMService
+
+logger = logging.getLogger(__name__)
+
+UNAVAILABLE_MESSAGE = (
+    "Our AI assistant is unavailable right now. "
+    "Please contact the support team."
+)
+
+
+class ResolutionUnavailable(Exception):
+    """Raised when no AI answer could be produced."""
 
 
 class ResolutionAgent:
@@ -36,8 +49,8 @@ class ResolutionAgent:
                 system_prompt=system_prompt,
                 user_message=user_message
             )
-        except Exception:
-            return (
-                "Our AI assistant is unavailable right now. "
-                "Please contact the support team."
+        except Exception as error:
+            logger.warning(
+                "Resolution failed (%s).", type(error).__name__
             )
+            raise ResolutionUnavailable from error

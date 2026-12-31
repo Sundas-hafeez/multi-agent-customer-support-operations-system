@@ -1,5 +1,9 @@
 from app.agents.classification_agent import ClassificationAgent
-from app.agents.resolution_agent import ResolutionAgent
+from app.agents.resolution_agent import (
+    UNAVAILABLE_MESSAGE,
+    ResolutionAgent,
+    ResolutionUnavailable,
+)
 from app.agents.escalation_agent import EscalationAgent
 
 
@@ -24,20 +28,21 @@ class SupervisorAgent:
             )
             status = "escalated"
         else:
-            response = self.resolver.resolve(
-                customer_message,
-                knowledge_context
-            )
-            if response.startswith("Our AI assistant is unavailable"):
-                status = "open"
-            else:
+            try:
+                response = self.resolver.resolve(
+                    customer_message,
+                    knowledge_context
+                )
                 status = "resolved"
+            except ResolutionUnavailable:
+                response = UNAVAILABLE_MESSAGE
+                status = "open"
 
         return {
-    "category": classification.category,
-    "priority": classification.priority,
-    "status": status,
-    "response": response,
-    "reason": classification.reason,
-    "classification_method": classification.classification_method
+            "category": classification.category,
+            "priority": classification.priority,
+            "status": status,
+            "response": response,
+            "reason": classification.reason,
+            "classification_method": classification.classification_method,
         }
