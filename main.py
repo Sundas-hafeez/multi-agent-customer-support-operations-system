@@ -4,15 +4,7 @@ from app.agents.supervisor_agent import SupervisorAgent
 from app.services.knowledge_service import KnowledgeService
 from app.models.ticket import SupportTicket
 
-
-st.set_page_config(
-    page_title="AI Customer Support Operations",
-    page_icon="🎧",
-    layout="centered"
-)
-
-st.title("AI Customer Support Operations System")
-st.caption("Multi-Agent Customer Support Automation")
+st.set_page_config(page_title="AI Customer Support", page_icon="🎧")
 
 
 @st.cache_resource
@@ -20,51 +12,63 @@ def load_services():
     return SupervisorAgent(), KnowledgeService()
 
 
-supervisor, knowledge_service = load_services()
+def set_query(text):
+    st.session_state.query = text
 
-st.subheader("Submit a Support Query")
 
-customer_message = st.text_area(
-    "Describe your issue",
-    placeholder="Example: I need help with my recent order..."
-)
+with st.sidebar:
+    st.header("🤖 Agents")
+    st.markdown(
+        "🧭 **Supervisor:** routes the query\n\n"
+        "🏷️ **Classification:** category and priority\n\n"
+        "💬 **Resolution:** answers safe questions\n\n"
+        "🚨 **Escalation:** flags serious issues"
+    )
 
-if st.button("Submit Query"):
-    if not customer_message.strip():
+st.title("🎧 AI Customer Support")
+st.caption("Multi-agent support system powered by Groq")
+
+examples = {
+    "📦 Track order": "How can I track my order?",
+    "💳 Billing": "I was charged twice. This is urgent!",
+    "🔐 Login": "I cannot log in to my account.",
+}
+for column, (label, text) in zip(st.columns(3), examples.items()):
+    column.button(label, on_click=set_query, args=(text,))
+
+message = st.text_area("How can we help you?", key="query")
+
+if st.button("Submit Query", type="primary"):
+    if not message.strip():
         st.warning("Please enter your issue first.")
-
     else:
-        with st.spinner("Processing your request..."):
-            try:
-                knowledge = knowledge_service.load_knowledge()
-
+        try:
+            with st.spinner("Agents are working..."):
+                supervisor, knowledge = load_services()
                 result = supervisor.handle_query(
-                    customer_message,
-                    knowledge
+                    message, knowledge.load_knowledge()
                 )
-
                 ticket = SupportTicket(
-                    customer_message=customer_message,
+                    customer_message=message,
                     category=result["category"],
                     priority=result["priority"],
                     status=result["status"],
                     response=result["response"],
-                    classification_method=result["classification_method"]
+                    classification_method=result["classification_method"],
                 )
 
-                st.success("Your support request has been processed.")
+            with st.container(border=True):
+                st.subheader(f"🎫 Ticket {ticket.ticket_id}")
+                first, second, third = st.columns(3)
+                first.metric("Category", ticket.category.title())
+                second.metric("Priority", ticket.priority.title())
+                third.metric("Status", ticket.status.title())
 
-                st.write(f"**Ticket ID:** {ticket.ticket_id}")
-                st.write(f"**Category:** {ticket.category}")
-                st.write(f"**Priority:** {ticket.priority}")
-                st.write(f"**Status:** {ticket.status}")
-                st.write(
-                    f"**Classification Method:** "
-                    f"{ticket.classification_method}"
-                )
+                if ticket.status == "escalated":
+                    st.warning(ticket.response, icon="🚨")
+                else:
+                    st.success(ticket.response, icon="✅")
 
-                st.subheader("Agent Response")
-                st.write(ticket.response)
-
-            except Exception as error:
-                st.error(f"Unable to process request: {error}")
+                st.caption(f"Classified by: {ticket.classification_method}")
+        except Exception:
+            st.error("Something went wrong. Please try again later.")
