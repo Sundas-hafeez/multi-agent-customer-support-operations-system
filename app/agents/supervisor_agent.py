@@ -5,6 +5,10 @@ from app.agents.resolution_agent import (
     ResolutionUnavailable,
 )
 from app.agents.escalation_agent import EscalationAgent
+from app.agents.knowledge_agent import KnowledgeAgent
+from app.agents.sentiment_agent import SentimentAgent
+
+PRIORITY_RANK = {"low": 0, "medium": 1, "high": 2}
 
 
 class SupervisorAgent:
@@ -14,12 +18,23 @@ class SupervisorAgent:
         self.classifier = ClassificationAgent()
         self.resolver = ResolutionAgent()
         self.escalation = EscalationAgent()
+        self.sentiment = SentimentAgent()
+        self.knowledge = KnowledgeAgent()
 
     def handle_query(self, customer_message: str, knowledge_context: str = ""):
         classification = self.classifier.classify(customer_message)
 
-        if self.escalation.should_escalate(
+        mood = self.sentiment.analyze(customer_message)
+        # The stricter of the two agents decides the priority.
+        priority = max(
             classification.priority,
+            mood.priority,
+            key=PRIORITY_RANK.get,
+        )
+        sources = []
+
+        if self.escalation.should_escalate(
+            priority,
             classification.requires_escalation
         ):
             response = self.escalation.create_escalation_note(
@@ -28,10 +43,16 @@ class SupervisorAgent:
             )
             status = "escalated"
         else:
+            sections = self.knowledge.retrieve(
+                f"{customer_message} {classification.category}",
+                knowledge_context
+            )
+            sources = [title for title, _ in sections]
+
             try:
                 response = self.resolver.resolve(
                     customer_message,
-                    knowledge_context
+                    "\n\n".join(text for _, text in sections)
                 )
                 status = "resolved"
             except ResolutionUnavailable:
@@ -40,7 +61,9 @@ class SupervisorAgent:
 
         return {
             "category": classification.category,
-            "priority": classification.priority,
+            "priority": priority,
+            "sentiment": mood.sentiment,
+            "sources": sources,
             "status": status,
             "response": response,
             "reason": classification.reason,

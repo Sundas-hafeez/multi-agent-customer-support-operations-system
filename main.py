@@ -21,6 +21,8 @@ with st.sidebar:
     st.markdown(
         "🧭 **Supervisor:** routes the query\n\n"
         "🏷️ **Classification:** category and priority\n\n"
+        "😊 **Sentiment:** mood and urgency\n\n"
+        "📚 **Knowledge:** finds relevant information\n\n"
         "💬 **Resolution:** answers safe questions\n\n"
         "🚨 **Escalation:** flags serious issues"
     )
@@ -53,16 +55,18 @@ if st.button("Submit Query", type="primary"):
                     category=result["category"],
                     priority=result["priority"],
                     status=result["status"],
+                    sentiment=result["sentiment"],
                     response=result["response"],
                     classification_method=result["classification_method"],
                 )
 
             with st.container(border=True):
                 st.subheader(f"🎫 Ticket {ticket.ticket_id}")
-                first, second, third = st.columns(3)
+                first, second, third, fourth = st.columns(4)
                 first.metric("Category", ticket.category.title())
                 second.metric("Priority", ticket.priority.title())
                 third.metric("Status", ticket.status.title())
+                fourth.metric("Sentiment", ticket.sentiment.title())
 
                 if ticket.status == "escalated":
                     st.warning(ticket.response, icon="🚨")
@@ -72,5 +76,7 @@ if st.button("Submit Query", type="primary"):
                     st.success(ticket.response, icon="✅")
 
                 st.caption(f"Classified by: {ticket.classification_method}")
+                if result["sources"]:
+                    st.caption("Sources: " + ", ".join(result["sources"]))
         except Exception:
             st.error("Something went wrong. Please try again later.")

@@ -25,6 +25,8 @@ class SupportTicket(BaseModel):
 
     response: str = ""
 
+    sentiment: Literal["positive", "neutral", "negative"] = "neutral"
+
     classification_method: Literal[
         "groq_ai",
         "rule_based_fallback"
