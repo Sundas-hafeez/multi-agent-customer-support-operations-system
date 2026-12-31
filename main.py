@@ -66,6 +66,8 @@ if st.button("Submit Query", type="primary"):
 
                 if ticket.status == "escalated":
                     st.warning(ticket.response, icon="🚨")
+                elif ticket.status == "open":
+                    st.info(ticket.response, icon="ℹ️")
                 else:
                     st.success(ticket.response, icon="✅")
 

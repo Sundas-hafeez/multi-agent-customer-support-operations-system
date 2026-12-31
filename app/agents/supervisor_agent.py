@@ -28,7 +28,10 @@ class SupervisorAgent:
                 customer_message,
                 knowledge_context
             )
-            status = "resolved"
+            if response.startswith("Our AI assistant is unavailable"):
+                status = "open"
+            else:
+                status = "resolved"
 
         return {
     "category": classification.category,
