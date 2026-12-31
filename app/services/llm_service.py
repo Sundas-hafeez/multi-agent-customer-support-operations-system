@@ -26,4 +26,4 @@ class LLMService:
         )
 
         content = response.choices[0].message.content
-return content or "I could not generate a response. Please contact human support."
+        return content or "I could not generate a response. Please contact human support."
