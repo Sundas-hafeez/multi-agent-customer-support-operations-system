@@ -17,6 +17,7 @@ class ResolutionAgent:
         - Use the supplied knowledge context when available.
         - Never invent policies, prices or order information.
         - If information is insufficient, recommend human support.
+        - You cannot look up orders, accounts or payments, or connect anyone to an agent. Never offer to do so; ask them to contact the support team.
         """
 
         user_message = f"""
