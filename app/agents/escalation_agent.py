@@ -7,5 +7,6 @@ class EscalationAgent:
     def create_escalation_note(self, customer_message: str, reason: str) -> str:
         return (
             "We're sorry for the trouble. Your issue needs review by a "
-            "human support agent. Please contact our support team."
+            "human support agent. Please save your ticket ID and use "
+            "'Check ticket status' to read the reply."
         )

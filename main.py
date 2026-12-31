@@ -1,3 +1,5 @@
+import logging
+
 import streamlit as st
 
 from app.agents.supervisor_agent import SupervisorAgent
@@ -39,7 +41,7 @@ examples = {
 for column, (label, text) in zip(st.columns(3), examples.items()):
     column.button(label, on_click=set_query, args=(text,))
 
-message = st.text_area("How can we help you?", key="query")
+message = st.text_area("How can we help you?", key="query", max_chars=1000)
 
 if st.button("Submit Query", type="primary"):
     if not message.strip():
@@ -81,6 +83,7 @@ if st.button("Submit Query", type="primary"):
                 if result["sources"]:
                     st.caption("Sources: " + ", ".join(result["sources"]))
         except Exception:
+            logging.exception("Query failed")
             st.error("Something went wrong. Please try again later.")
 
 with st.expander("🔎 Check ticket status"):

@@ -1,5 +1,5 @@
-groq
-streamlit
-pydantic
-python-dotenv
-pytest
+groq==1.7.0
+streamlit==1.69.0
+pydantic==2.14.4
+python-dotenv==1.2.5
+pytest==9.2.0
