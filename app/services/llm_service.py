@@ -7,15 +7,16 @@ class LLMService:
     """Shared Groq LLM service for all agents."""
 
     def __init__(self):
-        self.client = Groq(
-            api_key=get_groq_api_key()
-        )
+        self.client = None
         self.model = os.getenv(
             "GROQ_MODEL",
             "openai/gpt-oss-20b"
         )
 
     def generate_response(self, system_prompt: str, user_message: str) -> str:
+        if self.client is None:
+            self.client = Groq(api_key=get_groq_api_key())
+
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[

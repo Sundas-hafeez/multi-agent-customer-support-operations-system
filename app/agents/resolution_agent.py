@@ -31,7 +31,13 @@ class ResolutionAgent:
         {knowledge_context}
         """
 
-        return self.llm.generate_response(
-            system_prompt=system_prompt,
-            user_message=user_message
-        )
+        try:
+            return self.llm.generate_response(
+                system_prompt=system_prompt,
+                user_message=user_message
+            )
+        except Exception:
+            return (
+                "Our AI assistant is unavailable right now. "
+                "Please contact the support team."
+            )
