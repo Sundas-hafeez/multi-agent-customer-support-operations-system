@@ -1,13 +1,13 @@
 # Multi-Agent AI Customer Support & Operations System
 
-A customer support app where cooperating agents classify each query, detect sentiment, retrieve knowledge and either answer or escalate to a human who approves the reply.
+A customer support app where cooperating agents classify each query, detect sentiment, retrieve knowledge and either send a pre-approved answer or escalate to a human who approves the reply.
 
 **Live demo:** https://multi-agent-customer-support-operations-system-ecya3vkvbh3uprz.streamlit.app/
 
 ## Features
 - Groq-powered classification and sentiment analysis, validated with Pydantic, with rule-based fallbacks
 - Business rules: high priority, complaints, payment disputes and security issues are escalated
-- Retrieval (TF-IDF) over a Markdown knowledge base, with sources shown
+- Retrieval (TF-IDF) over a Markdown knowledge base to ground employee reply drafts
 - Human approval: the AI drafts, an employee approves or rejects
 - Password-protected employee dashboard and ticket status lookup
 - Customers receive pre-approved answers; the model only selects the topic
@@ -25,7 +25,7 @@ flowchart TD
     S --> K[Knowledge Agent: TF-IDF]
     K --> S
     S --> D{Escalate?}
-    D -->|No| R[Resolution Agent]
+    D -->|No| R[Resolution Agent: picks an approved answer]
     D -->|Yes| E[Escalation Agent]
     E --> DR[Resolution Agent writes a draft]
     R --> T[(SQLite ticket store)]
@@ -38,7 +38,7 @@ flowchart TD
     DR -.-> G
 ```
 
-Classification, Sentiment and Resolution use the language model. Supervisor, Knowledge and Escalation are deterministic Python.
+Classification, Sentiment and Resolution use the language model. Resolution only selects a topic for customer answers; free text is written only in drafts that an employee reviews. Supervisor, Knowledge and Escalation are deterministic Python.
 
 ## Technology Stack
 Python, Groq, Pydantic, Streamlit, SQLite, Pytest

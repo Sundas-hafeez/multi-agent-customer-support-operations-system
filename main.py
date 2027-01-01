@@ -80,8 +80,6 @@ if st.button("Submit Query", type="primary"):
                     st.success(ticket.response, icon="✅")
 
                 st.caption(f"Classified by: {ticket.classification_method}")
-                if result["sources"]:
-                    st.caption("Sources: " + ", ".join(result["sources"]))
         except Exception:
             logging.exception("Query failed")
             st.error("Something went wrong. Please try again later.")

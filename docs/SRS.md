@@ -6,7 +6,7 @@ This document defines the requirements of a web application that handles custome
 
 ## 2. Objectives
 - Classify queries and detect urgency and sentiment
-- Answer safe questions from a knowledge base
+- Answer safe questions with pre-approved text
 - Route serious issues to a human who approves the reply
 
 ## 3. Scope
@@ -21,8 +21,8 @@ Excluded: real order or payment systems, user accounts, email or chat notificati
 | FR3 | detect sentiment (positive, neutral, negative) |
 | FR4 | use rule-based fallbacks when AI classification or sentiment analysis fails |
 | FR5 | escalate high priority, complaints, payment disputes, security issues and AI escalation requests |
-| FR6 | retrieve up to two relevant knowledge sections and show their titles |
-| FR7 | answer non-escalated queries, or mark the ticket open if AI is unavailable |
+| FR6 | retrieve up to two relevant knowledge sections for employee reply drafts |
+| FR7 | answer non-escalated queries with pre-approved text chosen by topic, or mark the ticket open if AI is unavailable |
 | FR8 | prepare a draft reply for escalated tickets, hidden from the customer until approved |
 | FR9 | let an authenticated employee edit, approve or reject a pending ticket once |
 | FR10 | store tickets and let a customer check status by ticket ID |
@@ -44,7 +44,7 @@ The architecture diagram is in the [README](../README.md#architecture). The inte
 | Classification | category, priority, escalation flag | Groq, rule fallback |
 | Sentiment and Priority | mood and urgency; the higher priority wins | Groq, rule fallback |
 | Knowledge | find relevant sections | TF-IDF |
-| Resolution | answers and drafts | Groq |
+| Resolution | picks an approved answer; writes drafts | Groq |
 | Escalation | escalation decision and customer notice | Python |
 
 ## 8. User Workflows
