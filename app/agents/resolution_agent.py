@@ -31,6 +31,7 @@ class ResolutionAgent:
         - Explain what the customer can do, then ask them to contact
           the support team if they need more help.
         - Use only the knowledge context. Never invent details.
+        - Only suggest steps written in the knowledge context.
         - Never mention a website, policy, link, phone number or time
           frame unless it is written in the knowledge context.
         - If the message is not about customer support, reply only:
