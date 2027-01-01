@@ -50,7 +50,7 @@ class SupervisorAgent:
             status = "escalated"
             # A draft for the employee; the customer does not see it yet.
             try:
-                draft = self.resolver.resolve(customer_message, context)
+                draft = self.resolver.draft(customer_message, context)
             except ResolutionUnavailable:
                 draft = ""
         else:
