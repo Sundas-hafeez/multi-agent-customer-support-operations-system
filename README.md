@@ -10,7 +10,7 @@ A customer support app where cooperating agents classify each query, detect sent
 - Retrieval (TF-IDF) over a Markdown knowledge base, with sources shown
 - Human approval: the AI drafts, an employee approves or rejects
 - Password-protected employee dashboard and ticket status lookup
-     - Customers receive pre-approved answers; the model only selects the topic
+- Customers receive pre-approved answers; the model only selects the topic
 
 ## Architecture
 ```mermaid
